@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Megamotor · Edición con IA en tu celular</title>
+<meta name="description" content="Sube tu video y la IA lo edita como Premiere y DaVinci: reencuadre, acercamientos, color, voz limpia, música y subtítulos. Gratis y dentro de tu navegador.">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="cab">
+  <div class="marca"><span class="punto"></span>MEGAMOTOR</div>
+  <h1>Tu video crudo.<br><em>Editado por IA.</em></h1>
+  <p class="baj">Reencuadre que te sigue, acercamientos en cada frase, color de cine, voz limpia, música que baja sola cuando hablas y subtítulos. Todo pasa dentro de tu celular: tu video no se sube a ningún lado.</p>
+  <p class="nota" id="aislado"></p>
+</header>
+
+<nav class="pestanas">
+  <button class="pest on" data-modo="m-reel">Reel hablado</button>
+  <button class="pest" data-modo="m-montaje">Montaje al ritmo</button>
+  <button class="pest" data-modo="m-json">Proyecto</button>
+</nav>
+
+<main>
+<section class="modo" id="m-reel">
+  <label class="carga"><input type="file" id="video-in" accept="video/*"><span class="grande">Elegir video</span><span class="nombre">Graba o elige un video donde hablas</span></label>
+  <label class="campo">Gancho (texto que aparece al inicio, opcional)<input id="gancho" maxlength="60" placeholder="Ej.: Nadie te dice esto de Brasil"></label>
+  <div class="fila">
+    <label class="campo">Estilo de color<select id="estilo">
+      <option value="natural">Natural</option><option value="natural-pop" selected>Natural con vida</option><option value="cine-teal-naranja">Cine</option>
+      <option value="calido-dorado">Cálido dorado</option><option value="documental-mate">Documental</option><option value="noticiero-frio">Noticiero</option>
+      <option value="pelicula-35mm">Película 35 mm</option><option value="vibrante-reels">Vibrante</option><option value="byn-contraste">Blanco y negro</option></select></label>
+    <label class="campo">Calidad<select id="calidad"><option value="rapida">Rápida (720p)</option><option value="alta" selected>Alta (1080p)</option></select></label>
+  </div>
+  <label class="carga chica"><input type="file" id="musica-in" accept="audio/*"><span class="grande">Música (opcional)</span><span class="nombre">Baja sola cuando hablas</span></label>
+  <div class="interruptores">
+    <label class="sw"><input type="checkbox" id="acerc" checked><span></span>Acercamientos al empezar cada frase</label>
+    <label class="sw"><input type="checkbox" id="subs" checked><span></span>Subtítulos palabra por palabra</label>
+    <label class="sw"><input type="checkbox" id="cortar"><span></span>Quitar pausas y muletillas (acorta el video)</label>
+    <label class="sw"><input type="checkbox" id="trae-musica"><span></span>Mi video ya trae música (no añadir otra)</label>
+  </div>
+  <button class="ir" id="ir-reel">Editar mi video</button>
+</section>
+
+<section class="modo" id="m-montaje" hidden>
+  <label class="carga"><input type="file" id="fotos-in" accept="image/*,video/*" multiple><span class="grande">Elegir fotos o clips</span><span class="nombre">Varias a la vez</span></label>
+  <label class="carga chica"><input type="file" id="musica2-in" accept="audio/*"><span class="grande">Elegir música</span><span class="nombre">Los cortes caen en el golpe</span></label>
+  <div class="fila">
+    <label class="campo">Cortar cada<select id="golpes"><option value="1">1 golpe</option><option value="2" selected>2 golpes</option><option value="4">4 golpes</option></select></label>
+    <label class="campo">Duración (s)<input id="duracion" type="number" min="5" max="90" value="15"></label>
+    <label class="campo">Calidad<select id="calidad2"><option value="rapida">720p</option><option value="alta" selected>1080p</option></select></label>
+  </div>
+  <button class="ir" id="ir-montaje">Crear montaje</button>
+</section>
+
+<section class="modo" id="m-json" hidden>
+  <p class="baj">Pega un proyecto de línea de tiempo (el mismo formato del Megamotor: pistas, fotogramas clave, color, textos, audio) y elige los archivos que usa.</p>
+  <textarea id="json" rows="10" spellcheck="false">{"formato":{"ancho":1080,"alto":1920,"fps":30},"medios":{"cam":"video.mp4"},"pistas_video":[[{"medio":"cam","entrada":0,"salida":8,"en":0,"color_grado":{"auto":"balance","saturacion":1.08}}],[{"tipo":"texto","texto":"Hola","en":0.3,"dur":2,"y":1460,"tam":96,"caja":"black@0.55","transicion":{"entra":{"tipo":"aparecer","dur":0.35}}}]],"pistas_audio":[{"nombre":"voz","procesos":["limpiar","voz"],"clips":[]}]}</textarea>
+  <label class="carga chica"><input type="file" id="json-medios" multiple><span class="grande">Archivos del proyecto</span><span class="nombre">Con los mismos nombres del JSON</span></label>
+  <button class="ir" id="ir-json">Renderizar proyecto</button>
+</section>
+
+<section id="progreso" hidden>
+  <div class="pista"><div id="barra"></div></div>
+  <p id="estado">Listo para empezar.</p>
+  <p class="nota" id="hilos"></p>
+</section>
+
+<section id="resultado" hidden>
+  <video id="video" controls playsinline></video>
+  <p class="nota" id="info"></p>
+  <a class="ir" id="descargar">Descargar video</a>
+  <a class="sec" id="proyecto" download="proyecto-megamotor.json">Descargar proyecto (para seguir editando)</a>
+</section>
+</main>
+
+<footer>Megamotor · motor propio de Emmanuel H. Castillo. Funciona con ffmpeg y Whisper dentro de tu navegador. La primera vez baja unos 70 MB que quedan guardados.</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -168,7 +168,7 @@ def reel_hablado(video, ws, musica=None, gancho=None, cortar=False, subtitulos=N
         clips.append(c); en += b - a
     capas = []
     if gancho:
-        capas.append({"tipo": "texto", "texto": gancho, "en": 0.2, "dur": 2.8, "y": 420, "tam": 92, "caja": "black@0.55",
+        capas.append({"tipo": "texto", "texto": gancho, "en": 0.2, "dur": 2.8, "y": 1460, "tam": 92, "caja": "black@0.55",
                       "transicion": {"entra": {"tipo": "aparecer", "dur": 0.35}, "sale": {"tipo": "disolver", "dur": 0.3}}})
     P = {"formato": {"ancho": 1080, "alto": 1920, "fps": 30}, "medios": {"video": str(video)},
          "pistas_video": [clips] + ([capas] if capas else []),
