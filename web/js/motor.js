@@ -276,7 +276,7 @@ export function argumentos(c, salida, { borrador = false, crf = 20, preset = "ve
 // ---------- subtítulos karaoke (port de captions.py) ----------
 const tAss = s => { let cs = Math.round(s * 100); const h = Math.floor(cs / 360000); cs -= h * 360000; const m = Math.floor(cs / 6000); cs -= m * 6000;
   const se = Math.floor(cs / 100); cs -= se * 100; return `${h}:${String(m).padStart(2, "0")}:${String(se).padStart(2, "0")}.${String(cs).padStart(2, "0")}`; };
-export function construirAss(ws, { W = 1080, H = 1920, fuente = "Inter Display", tam = 84, maxPal = 3 } = {}) {
+export function construirAss(ws, { W = 1080, H = 1920, fuente = "Inter Display Black", tam = 84, maxPal = 3 } = {}) {
   const grupos = []; let cur = [];
   for (const w of ws) { if (cur.length && (cur.length >= maxPal || w.ini - cur[cur.length - 1].fin > 0.55 || /[.!?;:]$/.test(cur[cur.length - 1].w))) { grupos.push(cur); cur = []; } cur.push(w); }
   if (cur.length) grupos.push(cur);
