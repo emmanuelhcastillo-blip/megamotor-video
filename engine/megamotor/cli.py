@@ -8,6 +8,11 @@ from .config import env, JOBS
 
 
 def main(argv=None):
+    import sys
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "linea":   # línea de tiempo tipo Premiere/DaVinci
+        from .linea import cli as linea_cli
+        return linea_cli.main(argv[1:])
     ap = argparse.ArgumentParser(prog="megamotor")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -25,6 +30,7 @@ def main(argv=None):
     s = sub.add_parser("replies", help="enviar respuestas aprobadas en replies.json"); s.add_argument("id")
     s = sub.add_parser("ui", help="interfaz local de aprobación"); s.add_argument("--port", type=int, default=8765)
     sub.add_parser("doctor", help="revisar entorno y claves")
+    sub.add_parser("linea", help="línea de tiempo: render, auto, montaje, palabras, ritmo, escenas, revisar (ver GUIA-LINEA.md)")
     a = ap.parse_args(argv)
 
     if a.cmd == "new":

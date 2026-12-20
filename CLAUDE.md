@@ -30,6 +30,9 @@ Claves en `.env` (copia `.env.example`). Cómo conseguirlas gratis: `docs/APIS-G
 - Imágenes e información: reales y verificables; no inventar datos ni citas.
 - Español para el dueño. Respuestas de trabajo cortas; ahorra tokens.
 
+## Línea de tiempo (edición tipo Premiere/DaVinci)
+`python3 -m megamotor linea ...`: proyectos JSON con pistas, fotogramas clave, color, efectos, transiciones, textos y audio que se compilan a un solo ffmpeg. La IA (`linea/ia.py`) transcribe palabra por palabra, sigue a la persona, pone punch-ins, corta al ritmo y detecta escenas. Lee `GUIA-LINEA.md` antes de editar. Prueba: `./tests/linea_test.sh`.
+
 ## Mapa del repo
 - `engine/megamotor/` núcleo (transcribe, captions, render, jobs, publish, cli, ui_server).
 - `docs/CATALOGO-REPOS.md` repos open source a estudiar/integrar y qué tomar de cada uno.
@@ -38,8 +41,8 @@ Claves en `.env` (copia `.env.example`). Cómo conseguirlas gratis: `docs/APIS-G
 
 ## Pendiente (hoja de ruta, en orden)
 1. Probar `publish.py` con una cuenta real (no se ha probado contra Meta).
-2. Reencuadre con seguimiento de cara (mediapipe/OpenCV) en vez de recorte centrado (`--crop-x` hoy es manual).
+2. Hecho en `linea`: reencuadre que sigue a la persona (YuNet si está el modelo; si no, piel + movimiento).
 3. Remotion para motion graphics y tipografía cinética en cortes; integrar `remotion-dev/skills`.
-4. Detección de silencios → propuesta de cortes que **tú** decides (hoy solo informa).
+4. Hecho en `linea auto --cortar`: quita pausas y muletillas (apagado por defecto).
 5. Selector de clips para videos largos (ranking por gancho) al estilo AutoClip/OpenShorts.
 6. Análisis de rendimiento (alcance, retención) para afinar la fórmula de gancho.

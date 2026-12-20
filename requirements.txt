@@ -1,3 +1,9 @@
 requests>=2.31
 # opcional, respaldo local de transcripción:
 # faster-whisper
+
+# línea de tiempo
+numpy
+sherpa-onnx==1.12.40   # 2.0.x no lee la voz de Piper ni el español de Kokoro
+soundfile
+# opcional: opencv-python-headless (seguir caras con YuNet)

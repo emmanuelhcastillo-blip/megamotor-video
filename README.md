@@ -27,5 +27,8 @@ python3 -m megamotor ui         # revisar y aprobar en http://127.0.0.1:8765
 - Guía para Claude Code en `CLAUDE.md` y la skill `.claude/skills/megamotor`.
 - Catálogo de repos open source a integrar en `docs/CATALOGO-REPOS.md`.
 
+## Línea de tiempo (nuevo)
+Edición por código al estilo Premiere y DaVinci, manejada por la IA: `python3 -m megamotor linea auto video.mp4 --render`. Guía: `GUIA-LINEA.md`.
+
 ## Estado
 v0.1: núcleo, interfaz y pruebas de humo funcionando. La publicación en Instagram está escrita pero **sin probar contra Meta**. Hoja de ruta en `CLAUDE.md`.
