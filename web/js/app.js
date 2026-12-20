@@ -6,6 +6,17 @@ import * as ia from "./ia.js";
 const $ = s => document.querySelector(s);
 const ff = new FFmpeg();
 let listo = null, log = [], escuchar = null;
+const meta = {};
+const aviso = t => { const d = $("#detalles"); d.hidden = false; d.querySelector("pre").textContent += t + "\n"; };
+async function metaDe(file) {   // duración y tamaño fiables desde el propio navegador
+  const url = URL.createObjectURL(file);
+  try {
+    if (/^image\//.test(file.type)) { const b = await createImageBitmap(file); return { ancho: b.width, alto: b.height, dur: 0 }; }
+    const el = document.createElement(/^audio\//.test(file.type) ? "audio" : "video"); el.preload = "metadata"; el.muted = true; el.src = url;
+    await new Promise((ok, mal) => { el.onloadedmetadata = ok; el.onerror = mal; setTimeout(ok, 8000); });
+    return { ancho: el.videoWidth || 0, alto: el.videoHeight || 0, dur: isFinite(el.duration) ? el.duration : 0 };
+  } catch { return {}; } finally { URL.revokeObjectURL(url); }
+}
 const estado = (t, pct) => { $("#estado").textContent = t; if (pct != null) $("#barra").style.width = Math.max(2, Math.min(100, pct)) + "%"; };
 
 async function cargarMotor() {
@@ -28,10 +39,10 @@ async function cargarMotor() {
 const env = {
   async probar(nombre) {
     const ini = log.length; await ff.exec(["-hide_banner", "-i", nombre]).catch(() => {});
-    const txt = log.slice(ini).join("\n"), d = /Duration: (\d+):(\d+):([\d.]+)/.exec(txt), v = /Video:.*?(\d{2,5})x(\d{2,5})/.exec(txt);
+    const txt = log.slice(ini).join(""), d = /Duration:\s*(\d+):(\d+):([\d.]+)/.exec(txt), v = /Video:.*?(\d{2,5})x(\d{2,5})/.exec(txt), m = meta[nombre] || {};
     let ancho = v ? +v[1] : 0, alto = v ? +v[2] : 0;
-    if (/rotate\s*:\s*-?90|displaymatrix: rotation of -?90/.test(txt)) [ancho, alto] = [alto, ancho];
-    return { dur: d ? +d[1] * 3600 + +d[2] * 60 + +d[3] : 5, ancho, alto, audio: /Audio:/.test(txt) };
+    if (/rotate\s*:\s*-?90|rotation of -?90/.test(txt)) [ancho, alto] = [alto, ancho];
+    return { dur: m.dur || (d ? +d[1] * 3600 + +d[2] * 60 + +d[3] : 5), ancho: m.ancho || ancho, alto: m.alto || alto, audio: /Audio:/.test(txt) };
   },
   async muestras(nombre, ini, dur) {
     const px = [];
@@ -63,7 +74,7 @@ async function transcribir(nombre) {
       const r = await asr(audio, { ...opciones, return_timestamps: "word" });
       const ws = (r.chunks || []).map(c => ({ w: c.text.trim(), ini: c.timestamp[0], fin: c.timestamp[1] ?? c.timestamp[0] + 0.3 })).filter(w => w.w);
       if (ws.length) return ajustar(ws);
-    } catch (e) { console.warn("palabras por", modelo, e); }
+    } catch (e) { aviso(`Palabras con ${modelo}: ${e.message || e}`); }
   }
   // respaldo: frases con tiempo y palabras repartidas por largo
   const asr = await pipeline("automatic-speech-recognition", "Xenova/whisper-base", { dtype: "q8", progress_callback: prog });
@@ -89,7 +100,7 @@ async function render(P, nombreSalida, calidad) {
   return { blob: new Blob([out.buffer], { type: "video/mp4" }), segundos: Math.round((performance.now() - t0) / 1000), total: c.total };
 }
 
-async function subir(file, nombre) { await ff.writeFile(nombre, new Uint8Array(await file.arrayBuffer())); return nombre; }
+async function subir(file, nombre) { meta[nombre] = await metaDe(file); await ff.writeFile(nombre, new Uint8Array(await file.arrayBuffer())); return nombre; }
 
 function mostrar(res, P, nombre) {
   const url = URL.createObjectURL(res.blob);
@@ -111,7 +122,12 @@ $("#ir-reel").onclick = async () => {
     const v = await subir(f, "/in/video" + (f.name.match(/\.\w+$/)?.[0] || ".mp4")), info = await env.probar(v);
     let musica = null; if ($("#musica-in").files[0]) musica = await subir($("#musica-in").files[0], "/in/musica.mp3");
     const subs = $("#subs").checked, cortar = $("#cortar").checked;
-    const ws = (subs || cortar || $("#acerc").checked) && info.audio ? await transcribir(v) : [];
+    let ws = [];
+    if ((subs || cortar || $("#acerc").checked) && info.audio) {
+      try { ws = await transcribir(v); aviso(`Transcripción: ${ws.length} palabras.`); }
+      catch (e) { aviso("No se pudo transcribir (sigo sin subtítulos ni acercamientos): " + (e.message || e)); }
+    }
+    aviso(`Video: ${info.ancho}x${info.alto}, ${info.dur.toFixed(1)} s, audio: ${info.audio ? "sí" : "no"}.`);
     estado("Buscando dónde estás en el cuadro…", 38);
     let seguir = null;
     if (info.ancho * 1920 > info.alto * 1080) {

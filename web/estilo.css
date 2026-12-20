@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 @font-face{font-family:Display;src:url(fuentes/InterDisplay-Black.otf)}
 @font-face{font-family:Texto;src:url(fuentes/Inter-Regular.otf)}
 @font-face{font-family:Texto;font-weight:600;src:url(fuentes/Inter-SemiBold.otf)}
@@ -44,3 +45,5 @@ textarea{font:13px ui-monospace,monospace}
 #resultado{display:grid;gap:12px;margin:10px 0 30px}
 #video{width:100%;max-height:72vh;border-radius:20px;background:#000}
 footer{color:#6e6c7a;font-size:12px;margin-top:30px}
+
+#detalles{margin-top:10px;color:var(--s);font-size:12px}#detalles pre{white-space:pre-wrap}
